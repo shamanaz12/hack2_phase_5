@@ -5,6 +5,10 @@ metadata:
   labels:
     {{- include "todo-app.labels" . | nindent 4 }}
     app: backend
+{{- if .Values.rbac.enabled }}
+  annotations:
+    kubernetes.io/service-account.name: {{ include "todo-app.fullname" . }}-svc-account
+{{- end }}
 spec:
   replicas: {{ .Values.backend.replicaCount }}
   selector:
@@ -17,6 +21,9 @@ spec:
         {{- include "todo-app.selectorLabels" . | nindent 8 }}
         app: backend
     spec:
+{{- if .Values.rbac.enabled }}
+      serviceAccountName: {{ include "todo-app.fullname" . }}-svc-account
+{{- end }}
       containers:
         - name: backend
           image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
@@ -26,9 +33,25 @@ spec:
               name: http
           env:
             - name: DATABASE_URL
-              value: {{ .Values.database.url | quote }}
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "todo-app.fullname" . }}-secrets
+                  key: DATABASE_URL
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ include "todo-app.fullname" . }}-secrets
+                  key: SECRET_KEY
             - name: ENVIRONMENT
-              value: "production"
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "todo-app.fullname" . }}-config
+                  key: ENVIRONMENT
+            - name: LOG_LEVEL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "todo-app.fullname" . }}-config
+                  key: LOG_LEVEL
           livenessProbe:
             httpGet:
               path: /health

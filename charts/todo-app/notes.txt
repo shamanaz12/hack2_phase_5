@@ -7,6 +7,30 @@ To learn more about the release, try:
   $ helm status {{ .Release.Name }}
   $ helm get all {{ .Release.Name }}
 
+{{- if .Values.database.enabled }}
+Database: An internal PostgreSQL database has been deployed.
+{{- else }}
+Database: Using external database connection.
+{{- end }}
+
+{{- if .Values.rbac.enabled }}
+RBAC: Enabled. Service accounts and roles have been created.
+{{- else }}
+RBAC: Disabled. No service accounts or roles created.
+{{- end }}
+
+{{- if .Values.networkPolicy.enabled }}
+Network Policy: Enabled. Traffic restrictions are in place.
+{{- else }}
+Network Policy: Disabled. No traffic restrictions applied.
+{{- end }}
+
+{{- if .Values.monitoring.enabled }}
+Monitoring: Enabled. Prometheus metrics and alerts configured.
+{{- else }}
+Monitoring: Disabled. No metrics or alerts configured.
+{{- end }}
+
 The todo application is now running. You can access the frontend by running:
 
   minikube service {{ .Release.Name }}-frontend

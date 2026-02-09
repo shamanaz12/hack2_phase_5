@@ -36,6 +36,60 @@ frontend:
       cpu: 150m
       memory: 128Mi
 
-# Database configuration
+# Secrets configuration
+secrets:
+  # These will be base64 encoded in the actual Secret
+  secretKey: ""
+  databaseUrl: ""
+  jwtSecret: ""
+  postgresUser: "postgres"
+  postgresPassword: ""
+
+# Database configuration (for internal PostgreSQL if enabled)
 database:
   url: "postgresql://user:password@db:5432/todos"
+  enabled: false  # Set to true to enable internal PostgreSQL deployment
+  replicaCount: 1
+  image:
+    repository: postgres
+    tag: "15"
+    pullPolicy: IfNotPresent
+  service:
+    type: ClusterIP
+    port: 5432
+  postgresDb: "todos"
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  persistence:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 5Gi
+
+# Monitoring configuration
+monitoring:
+  enabled: false  # Set to true to enable Prometheus monitoring
+  # Add additional monitoring-specific values here
+
+# Logging configuration
+logging:
+  enabled: false  # Set to true to enable centralized logging
+  elasticsearch:
+    host: "elasticsearch"
+    port: 9200
+  # Add additional logging-specific values here
+
+# RBAC configuration
+rbac:
+  enabled: false  # Set to true to enable RBAC policies
+  # Add additional RBAC-specific values here
+
+# Network Policy configuration
+networkPolicy:
+  enabled: false  # Set to true to enable network policies
+  # Add additional network policy-specific values here

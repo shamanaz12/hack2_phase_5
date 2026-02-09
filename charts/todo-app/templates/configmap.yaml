@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "todo-app.fullname" . }}-config
+  labels:
+    {{- include "todo-app.labels" . | nindent 4 }}
+data:
+  # Frontend Configuration
+  NEXT_PUBLIC_API_BASE_URL: "http://{{ include "todo-app.backend.fullname" . }}-backend-svc:{{ .Values.backend.service.port }}"
+  NODE_ENV: "production"
+  
+  # Backend Configuration
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "info"
+  
+  # Additional configuration values can be added here
+  API_TIMEOUT: "30"
+  MAX_RETRIES: "3"

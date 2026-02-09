@@ -1,0 +1,38 @@
+{{- if .Values.monitoring.enabled }}
+# ServiceMonitor for Prometheus to discover our services
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "todo-app.fullname" . }}-monitor
+  labels:
+    {{- include "todo-app.labels" . | nindent 4 }}
+    app.kubernetes.io/component: metrics
+spec:
+  selector:
+    matchLabels:
+      {{- include "todo-app.selectorLabels" . | nindent 6 }}
+  endpoints:
+  - port: http
+    interval: 30s
+    path: /metrics
+---
+# PrometheusRule for alerting
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "todo-app.fullname" . }}-alerts
+  labels:
+    {{- include "todo-app.labels" . | nindent 4 }}
+spec:
+  groups:
+  - name: todo-app.rules
+    rules:
+    - alert: TodoAppDown
+      expr: up{job="{{ include "todo-app.name" . }}"} == 0
+      for: 5m
+      labels:
+        severity: critical
+      annotations:
+        summary: "Todo App is down"
+        description: "Todo App has been down for more than 5 minutes"
+{{- end }}

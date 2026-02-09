@@ -5,6 +5,10 @@ metadata:
   labels:
     {{- include "todo-app.labels" . | nindent 4 }}
     app: frontend
+{{- if .Values.rbac.enabled }}
+  annotations:
+    kubernetes.io/service-account.name: {{ include "todo-app.fullname" . }}-svc-account
+{{- end }}
 spec:
   replicas: {{ .Values.frontend.replicaCount }}
   selector:
@@ -17,6 +21,9 @@ spec:
         {{- include "todo-app.selectorLabels" . | nindent 8 }}
         app: frontend
     spec:
+{{- if .Values.rbac.enabled }}
+      serviceAccountName: {{ include "todo-app.fullname" . }}-svc-account
+{{- end }}
       containers:
         - name: frontend
           image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
@@ -28,7 +35,15 @@ spec:
             - name: BACKEND_API_URL
               value: "http://{{ include "todo-app.backend.fullname" . }}-backend-svc:{{ .Values.backend.service.port }}"
             - name: NODE_ENV
-              value: "production"
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "todo-app.fullname" . }}-config
+                  key: NODE_ENV
+            - name: NEXT_PUBLIC_API_BASE_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "todo-app.fullname" . }}-config
+                  key: NEXT_PUBLIC_API_BASE_URL
           livenessProbe:
             httpGet:
               path: /
